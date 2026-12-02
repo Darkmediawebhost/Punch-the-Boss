@@ -1,0 +1,117 @@
+@import "tailwindcss";
+
+@layer base {
+  :root {
+    --font-display: 'Bricolage Grotesque', 'Plus Jakarta Sans', 'Noto Sans Devanagari', 'Noto Sans Kannada', 'Noto Sans Tamil', 'Noto Sans Telugu', system-ui, sans-serif;
+    --font-sans: 'Plus Jakarta Sans', 'Noto Sans Devanagari', 'Noto Sans Kannada', 'Noto Sans Tamil', 'Noto Sans Telugu', system-ui, sans-serif;
+  }
+
+  html {
+    scroll-behavior: smooth;
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  body {
+    font-family: var(--font-sans);
+    background-color: #FFFDF7;
+    color: #18181B;
+    -webkit-font-smoothing: antialiased;
+    overflow-x: hidden;
+    touch-action: manipulation;
+  }
+
+  button, a, select, input {
+    touch-action: manipulation;
+  }
+
+  .no-scrollbar::-webkit-scrollbar {
+    display: none;
+  }
+  .no-scrollbar {
+    -ms-overflow-style: none;
+    scrollbar-width: none;
+  }
+
+  h1, h2, h3, .font-display {
+    font-family: var(--font-display);
+  }
+}
+
+.comic-card {
+  background-color: #FFFFFF;
+  border: 2.5px solid #18181B;
+  box-shadow: 4px 4px 0px #18181B;
+  border-radius: 20px;
+}
+
+.comic-card-sm {
+  background-color: #FFFFFF;
+  border: 2px solid #18181B;
+  box-shadow: 3px 3px 0px #18181B;
+  border-radius: 14px;
+}
+
+.comic-btn {
+  border: 2.5px solid #18181B;
+  box-shadow: 3px 3px 0px #18181B;
+  transition: transform 120ms cubic-bezier(0.22, 1, 0.36, 1), box-shadow 120ms cubic-bezier(0.22, 1, 0.36, 1), background-color 140ms ease;
+  will-change: transform;
+}
+
+.comic-btn:hover:not(:disabled) {
+  transform: translate(-1px, -1px);
+  box-shadow: 4px 4px 0px #18181B;
+}
+
+.comic-btn:active:not(:disabled) {
+  transform: translate(2px, 2px) scale(0.985);
+  box-shadow: 1px 1px 0px #18181B;
+}
+
+.comic-halftone {
+  background-image: radial-gradient(rgba(24, 24, 27, 0.06) 1.25px, transparent 1.25px);
+  background-size: 16px 16px;
+}
+
+@keyframes comicPop {
+  0% {
+    opacity: 0;
+    transform: translate(-50%, -40%) scale(0.5) rotate(-8deg);
+  }
+  35% {
+    opacity: 1;
+    transform: translate(-50%, -75%) scale(1.15) rotate(4deg);
+  }
+  100% {
+    opacity: 0;
+    transform: translate(-50%, -125%) scale(0.95) rotate(-2deg);
+  }
+}
+
+.animate-comic-pop {
+  animation: comicPop 750ms cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+
+@keyframes breatheHalo {
+  0%, 100% {
+    transform: scale(0.92);
+    opacity: 0.6;
+  }
+  50% {
+    transform: scale(1.08);
+    opacity: 0.95;
+  }
+}
+
+.animate-breathe {
+  animation: breatheHalo 8s ease-in-out infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .animate-comic-pop,
+  .animate-breathe,
+  .comic-btn {
+    animation: none !important;
+    transition: none !important;
+  }
+}

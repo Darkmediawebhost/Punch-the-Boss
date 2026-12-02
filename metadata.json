@@ -1,0 +1,6 @@
+{
+  "name": "Punch the Boss",
+  "description": "A playful, private, cartoon stress-relief app. Turn frustrations into funny caricatures, vent with comic slap animations, and wind down with calming sounds.",
+  "requestFramePermissions": ["camera", "microphone"],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
