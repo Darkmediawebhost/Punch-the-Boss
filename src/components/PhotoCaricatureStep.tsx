@@ -158,6 +158,7 @@ export const PhotoCaricatureStep: React.FC<PhotoCaricatureStepProps> = ({
   const [savedBanner, setSavedBanner] = useState(false);
   const [usePhotoMask, setUsePhotoMask] = useState(true);
   const [previewHit, setPreviewHit] = useState<ThreeHitEvent | null>(null);
+  const [mobileTab, setMobileTab] = useState<'photo' | 'look' | 'extras'>('photo');
 
   const [permissionModal, setPermissionModal] = useState<'camera' | 'contacts' | null>(null);
   const [showContactsDrawer, setShowContactsDrawer] = useState(false);
@@ -372,7 +373,38 @@ export const PhotoCaricatureStep: React.FC<PhotoCaricatureStepProps> = ({
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-5 lg:gap-6 items-start">
         {/* SELECT AN IMAGE + QUICK CUSTOMIZE */}
         <div className="order-2 lg:order-1 lg:col-span-5 comic-card p-4 sm:p-5 space-y-4 sm:space-y-5 bg-white">
-          <div className="space-y-2.5">
+          {/* Clean 3-tab switcher on mobile so screen stays short and easy */}
+          <div className="grid grid-cols-3 gap-1.5 bg-zinc-100 p-1 rounded-xl border-2 border-zinc-900 lg:hidden">
+            <button
+              type="button"
+              onClick={() => setMobileTab('photo')}
+              className={`py-2 rounded-lg text-xs font-extrabold cursor-pointer ${
+                mobileTab === 'photo' ? 'bg-zinc-900 text-white' : 'text-zinc-700'
+              }`}
+            >
+              1. Photo
+            </button>
+            <button
+              type="button"
+              onClick={() => setMobileTab('look')}
+              className={`py-2 rounded-lg text-xs font-extrabold cursor-pointer ${
+                mobileTab === 'look' ? 'bg-zinc-900 text-white' : 'text-zinc-700'
+              }`}
+            >
+              2. Outfit
+            </button>
+            <button
+              type="button"
+              onClick={() => setMobileTab('extras')}
+              className={`py-2 rounded-lg text-xs font-extrabold cursor-pointer ${
+                mobileTab === 'extras' ? 'bg-zinc-900 text-white' : 'text-zinc-700'
+              }`}
+            >
+              3. Extras
+            </button>
+          </div>
+
+          <div className={`space-y-2.5 ${mobileTab === 'photo' ? 'block' : 'hidden lg:block'}`}>
             <div className="text-xs font-extrabold uppercase tracking-wider text-zinc-500">
               Select an Image
             </div>
@@ -434,136 +466,142 @@ export const PhotoCaricatureStep: React.FC<PhotoCaricatureStepProps> = ({
             </button>
           </div>
 
-          {/* Nickname */}
-          <div className="space-y-1.5 pt-2 border-t border-zinc-200">
-            <label htmlFor="nickname-input" className="block text-xs font-bold uppercase tracking-wide text-zinc-600">
-              {t.screen2.nicknameLabel}
-            </label>
-            <input
-              id="nickname-input"
-              type="text"
-              maxLength={28}
-              value={profile.nickname}
-              onChange={(e) => handleNicknameChange(e.target.value)}
-              placeholder={t.screen2.nicknamePlaceholder}
-              className="w-full px-3.5 py-2.5 rounded-xl border-2 border-zinc-900 text-sm font-medium focus:outline-none focus:ring-2 focus:ring-[#FF4D2D]"
-            />
-          </div>
+          {/* Nickname + Hair + Outfit (Tab 2 on mobile, always shown on desktop) */}
+          <div className={`space-y-4 ${mobileTab === 'look' ? 'block' : 'hidden lg:block'}`}>
+            {/* Nickname */}
+            <div className="space-y-1.5 lg:pt-2 lg:border-t lg:border-zinc-200">
+              <label htmlFor="nickname-input" className="block text-xs font-bold uppercase tracking-wide text-zinc-600">
+                {t.screen2.nicknameLabel}
+              </label>
+              <input
+                id="nickname-input"
+                type="text"
+                maxLength={28}
+                value={profile.nickname}
+                onChange={(e) => handleNicknameChange(e.target.value)}
+                placeholder={t.screen2.nicknamePlaceholder}
+                className="w-full px-3.5 py-2.5 rounded-xl border-2 border-zinc-900 text-sm font-medium focus:outline-none focus:ring-2 focus:ring-[#FF4D2D]"
+              />
+            </div>
 
-          {/* Hair Style */}
-          <div className="space-y-1.5">
-            <div className="text-xs font-bold uppercase tracking-wide text-zinc-600">Hair Style</div>
-            <div className="flex flex-wrap gap-1.5">
-              {HAIR_OPTIONS.map((h) => (
-                <button
-                  key={h.id}
-                  type="button"
-                  onClick={() =>
-                    onUpdateProfile({ traits: { ...profile.traits, hairStyle: h.id } })
-                  }
-                  className={`px-2.5 py-1.5 rounded-lg border-2 text-xs font-bold cursor-pointer ${
-                    profile.traits.hairStyle === h.id
-                      ? 'border-zinc-900 bg-zinc-900 text-white'
-                      : 'border-zinc-300 bg-white text-zinc-700 hover:border-zinc-900'
-                  }`}
-                >
-                  {h.label}
-                </button>
-              ))}
-            </div>
-          </div>
-
-          {/* Expression */}
-          <div className="space-y-1.5">
-            <div className="text-xs font-bold uppercase tracking-wide text-zinc-600">
-              {t.screen2.expressionLabel}
-            </div>
-            <div className="grid grid-cols-4 gap-1.5">
-              {(['angry', 'goofy', 'shocked', 'sheepish'] as ExpressionId[]).map((exp) => (
-                <button
-                  key={exp}
-                  type="button"
-                  onClick={() => onUpdateProfile({ expression: exp })}
-                  className={`py-2 px-1.5 rounded-xl border-2 text-xs font-bold cursor-pointer ${
-                    profile.expression === exp
-                      ? 'border-zinc-900 bg-[#FACC15] text-zinc-900'
-                      : 'border-zinc-300 bg-white text-zinc-700 hover:border-zinc-900'
-                  }`}
-                >
-                  {t.screen2.expressions[exp]}
-                </button>
-              ))}
-            </div>
-          </div>
-
-          {/* Accessories */}
-          <div className="space-y-1.5">
-            <div className="text-xs font-bold uppercase tracking-wide text-zinc-600">
-              {t.screen2.accessoriesLabel}
-            </div>
-            <div className="flex flex-wrap gap-1.5">
-              {(['glasses', 'mustache', 'tie', 'party_hat', 'crown'] as AccessoryId[]).map((acc) => {
-                const active = profile.accessories.includes(acc);
-                return (
+            {/* Body Outfit Color */}
+            <div className="space-y-1.5">
+              <div className="text-xs font-bold uppercase tracking-wide text-zinc-600">
+                Caricature Body Outfit
+              </div>
+              <div className="flex flex-wrap gap-2">
+                {OUTFIT_COLORS.map((c) => (
                   <button
-                    key={acc}
+                    key={c.hex}
                     type="button"
-                    onClick={() => toggleAccessory(acc)}
-                    className={`px-2.5 py-1.5 rounded-lg border-2 text-xs font-semibold cursor-pointer ${
-                      active
+                    onClick={() =>
+                      onUpdateProfile({ traits: { ...profile.traits, outfitColor: c.hex } })
+                    }
+                    aria-label={c.label}
+                    title={c.label}
+                    className={`w-9 h-9 rounded-full border-2 cursor-pointer transition-transform ${
+                      profile.traits.outfitColor.toLowerCase() === c.hex.toLowerCase()
+                        ? 'border-zinc-900 scale-110 ring-2 ring-offset-1 ring-zinc-900'
+                        : 'border-zinc-400 hover:scale-105'
+                    }`}
+                    style={{ backgroundColor: c.hex }}
+                  />
+                ))}
+              </div>
+            </div>
+
+            {/* Hair Style */}
+            <div className="space-y-1.5">
+              <div className="text-xs font-bold uppercase tracking-wide text-zinc-600">Hair Style (3D Cartoon)</div>
+              <div className="flex flex-wrap gap-1.5">
+                {HAIR_OPTIONS.map((h) => (
+                  <button
+                    key={h.id}
+                    type="button"
+                    onClick={() =>
+                      onUpdateProfile({ traits: { ...profile.traits, hairStyle: h.id } })
+                    }
+                    className={`px-2.5 py-1.5 rounded-lg border-2 text-xs font-bold cursor-pointer ${
+                      profile.traits.hairStyle === h.id
                         ? 'border-zinc-900 bg-zinc-900 text-white'
                         : 'border-zinc-300 bg-white text-zinc-700 hover:border-zinc-900'
                     }`}
                   >
-                    {t.screen2.accessories[acc]}
+                    {h.label}
                   </button>
-                );
-              })}
+                ))}
+              </div>
             </div>
           </div>
 
-          {/* Body Outfit Color */}
-          <div className="space-y-1.5">
-            <div className="text-xs font-bold uppercase tracking-wide text-zinc-600">
-              Caricature Body Outfit
+          {/* Expression + Accessories + Exaggeration (Tab 3 on mobile, always shown on desktop) */}
+          <div className={`space-y-4 ${mobileTab === 'extras' ? 'block' : 'hidden lg:block'}`}>
+            {/* Expression */}
+            <div className="space-y-1.5">
+              <div className="text-xs font-bold uppercase tracking-wide text-zinc-600">
+                {t.screen2.expressionLabel}
+              </div>
+              <div className="grid grid-cols-2 sm:grid-cols-4 gap-1.5">
+                {(['angry', 'goofy', 'shocked', 'sheepish'] as ExpressionId[]).map((exp) => (
+                  <button
+                    key={exp}
+                    type="button"
+                    onClick={() => onUpdateProfile({ expression: exp })}
+                    className={`py-2 px-1.5 rounded-xl border-2 text-xs font-bold cursor-pointer ${
+                      profile.expression === exp
+                        ? 'border-zinc-900 bg-[#FACC15] text-zinc-900'
+                        : 'border-zinc-300 bg-white text-zinc-700 hover:border-zinc-900'
+                    }`}
+                  >
+                    {t.screen2.expressions[exp]}
+                  </button>
+                ))}
+              </div>
             </div>
-            <div className="flex flex-wrap gap-2">
-              {OUTFIT_COLORS.map((c) => (
-                <button
-                  key={c.hex}
-                  type="button"
-                  onClick={() =>
-                    onUpdateProfile({ traits: { ...profile.traits, outfitColor: c.hex } })
-                  }
-                  aria-label={c.label}
-                  title={c.label}
-                  className={`w-8 h-8 rounded-full border-2 cursor-pointer transition-transform ${
-                    profile.traits.outfitColor.toLowerCase() === c.hex.toLowerCase()
-                      ? 'border-zinc-900 scale-110 ring-2 ring-offset-1 ring-zinc-900'
-                      : 'border-zinc-400 hover:scale-105'
-                  }`}
-                  style={{ backgroundColor: c.hex }}
-                />
-              ))}
-            </div>
-          </div>
 
-          {/* Exaggeration Slider */}
-          <div className="space-y-1">
-            <div className="flex items-center justify-between text-xs font-bold text-zinc-700">
-              <label htmlFor="exag-slider">{t.screen2.exaggerationLabel}</label>
-              <span className="tabular-nums text-[#FF4D2D]">{profile.exaggeration.toFixed(2)}x</span>
+            {/* Accessories */}
+            <div className="space-y-1.5">
+              <div className="text-xs font-bold uppercase tracking-wide text-zinc-600">
+                {t.screen2.accessoriesLabel}
+              </div>
+              <div className="flex flex-wrap gap-1.5">
+                {(['glasses', 'mustache', 'tie', 'party_hat', 'crown'] as AccessoryId[]).map((acc) => {
+                  const active = profile.accessories.includes(acc);
+                  return (
+                    <button
+                      key={acc}
+                      type="button"
+                      onClick={() => toggleAccessory(acc)}
+                      className={`px-2.5 py-1.5 rounded-lg border-2 text-xs font-semibold cursor-pointer ${
+                        active
+                          ? 'border-zinc-900 bg-zinc-900 text-white'
+                          : 'border-zinc-300 bg-white text-zinc-700 hover:border-zinc-900'
+                      }`}
+                    >
+                      {t.screen2.accessories[acc]}
+                    </button>
+                  );
+                })}
+              </div>
             </div>
-            <input
-              id="exag-slider"
-              type="range"
-              min="1"
-              max="2"
-              step="0.05"
-              value={profile.exaggeration}
-              onChange={(e) => onUpdateProfile({ exaggeration: parseFloat(e.target.value) })}
-              className="w-full accent-[#FF4D2D] cursor-pointer h-2.5"
-            />
+
+            {/* Exaggeration Slider */}
+            <div className="space-y-1">
+              <div className="flex items-center justify-between text-xs font-bold text-zinc-700">
+                <label htmlFor="exag-slider">{t.screen2.exaggerationLabel}</label>
+                <span className="tabular-nums text-[#FF4D2D]">{profile.exaggeration.toFixed(2)}x</span>
+              </div>
+              <input
+                id="exag-slider"
+                type="range"
+                min="1"
+                max="2"
+                step="0.05"
+                value={profile.exaggeration}
+                onChange={(e) => onUpdateProfile({ exaggeration: parseFloat(e.target.value) })}
+                className="w-full accent-[#FF4D2D] cursor-pointer h-2.5"
+              />
+            </div>
           </div>
         </div>
 

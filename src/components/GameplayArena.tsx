@@ -598,16 +598,94 @@ export const GameplayArena: React.FC<GameplayArenaProps> = ({
 
   const multiplier = Math.min(5, 1 + Math.floor(combo / 3));
 
+  const cycleScene = () => {
+    const order: SceneId[] = ['workplace', 'home', 'social'];
+    const idx = order.indexOf(profile.scene);
+    onChangeScene(order[(idx + 1) % order.length]);
+  };
+
   return (
     <section className="max-w-7xl mx-auto px-3 sm:px-6 py-2.5 sm:py-5 space-y-2.5 sm:space-y-4">
-      {/* Compact Single-Row Scrollable Top Bar on Mobile */}
-      <div className="flex items-center justify-between gap-2 overflow-x-auto no-scrollbar pb-0.5">
+      <input
+        ref={photoInputRef}
+        type="file"
+        accept="image/*"
+        onChange={handleQuickPhotoUpload}
+        className="hidden"
+      />
+
+      {/* MOBILE CLEAN TOP BAR (< lg): Everything fits cleanly on one screen with zero overflow */}
+      <div className="flex lg:hidden items-center justify-between gap-1.5">
+        <div className="flex items-center gap-1.5 min-w-0">
+          <select
+            aria-label="Choose character preset"
+            value={QUICK_PRESETS.find((p) => p.patch.nickname === profile.nickname)?.id || 'custom'}
+            onChange={(e) => {
+              const found = QUICK_PRESETS.find((p) => p.id === e.target.value);
+              if (found) {
+                onUpdateProfile({
+                  ...found.patch,
+                  scene: getSuggestedScene(found.category),
+                });
+              }
+            }}
+            className="px-2.5 py-1.5 rounded-xl border-2 border-zinc-900 bg-white text-xs font-bold cursor-pointer min-h-[38px] max-w-[125px] truncate"
+          >
+            <option value="custom">{profile.nickname || 'Boss'}</option>
+            {QUICK_PRESETS.map((p) => (
+              <option key={p.id} value={p.id}>
+                {p.label}
+              </option>
+            ))}
+          </select>
+
+          <button
+            type="button"
+            onClick={() => photoInputRef.current?.click()}
+            className="px-2.5 py-1.5 rounded-xl border-2 border-zinc-900 bg-[#FEF08A] text-zinc-900 text-xs font-bold inline-flex items-center gap-1 cursor-pointer min-h-[38px] shrink-0"
+          >
+            <Upload className="w-3.5 h-3.5" />
+            <span>Photo</span>
+          </button>
+        </div>
+
+        <div className="flex items-center gap-1.5 shrink-0">
+          <button
+            type="button"
+            onClick={cycleScene}
+            className="px-2.5 py-1.5 rounded-xl border-2 border-zinc-900 bg-[#FACC15] text-zinc-900 text-xs font-bold cursor-pointer min-h-[38px]"
+            title="Tap to change scene"
+          >
+            {t.scenes[profile.scene].name.replace(' Scene', '')}
+          </button>
+
+          <button
+            type="button"
+            onClick={() => setArenaMode((m) => (m === '3d' ? '2d' : '3d'))}
+            className="px-2.5 py-1.5 rounded-xl border-2 border-zinc-900 bg-zinc-900 text-white text-xs font-bold cursor-pointer min-h-[38px]"
+          >
+            {arenaMode.toUpperCase()}
+          </button>
+
+          <button
+            type="button"
+            onClick={() => setMuted((m) => !m)}
+            aria-label={muted ? 'Unmute sound effects' : 'Mute sound effects'}
+            className="p-2 rounded-xl border-2 border-zinc-900 bg-white cursor-pointer min-h-[38px] min-w-[38px] flex items-center justify-center"
+          >
+            {muted ? <VolumeX className="w-4 h-4 text-rose-600" /> : <Volume2 className="w-4 h-4 text-zinc-900" />}
+          </button>
+        </div>
+      </div>
+
+      {/* DESKTOP / LAPTOP TOP BAR (lg+): Preserves full controls */}
+      <div className="hidden lg:flex items-center justify-between gap-2">
         <div className="flex items-center gap-1.5 shrink-0">
           <div className="inline-flex bg-zinc-200 p-0.5 rounded-xl border-2 border-zinc-900 shrink-0">
             <button
               type="button"
               onClick={() => setArenaMode('3d')}
-              className={`px-2.5 sm:px-3 py-1 rounded-lg text-xs font-bold cursor-pointer inline-flex items-center gap-1 ${
+              className={`px-3 py-1 rounded-lg text-xs font-bold cursor-pointer inline-flex items-center gap-1 ${
                 arenaMode === '3d' ? 'bg-[#FF4D2D] text-white' : 'text-zinc-800 hover:bg-white/60'
               }`}
             >
@@ -617,7 +695,7 @@ export const GameplayArena: React.FC<GameplayArenaProps> = ({
             <button
               type="button"
               onClick={() => setArenaMode('2d')}
-              className={`px-2.5 sm:px-3 py-1 rounded-lg text-xs font-bold cursor-pointer ${
+              className={`px-3 py-1 rounded-lg text-xs font-bold cursor-pointer ${
                 arenaMode === '2d' ? 'bg-zinc-900 text-white' : 'text-zinc-800 hover:bg-white/60'
               }`}
             >
@@ -637,31 +715,23 @@ export const GameplayArena: React.FC<GameplayArenaProps> = ({
                 });
               }
             }}
-            className="px-2.5 py-1.5 rounded-xl border-2 border-zinc-900 bg-white text-xs font-bold cursor-pointer min-h-[36px] max-w-[130px] sm:max-w-none"
+            className="px-2.5 py-1.5 rounded-xl border-2 border-zinc-900 bg-white text-xs font-bold cursor-pointer min-h-[36px]"
           >
-            <option value="custom">{profile.nickname || 'Boss'}</option>
+            <option value="custom">Custom: {profile.nickname || 'Boss'}</option>
             {QUICK_PRESETS.map((p) => (
               <option key={p.id} value={p.id}>
-                {p.label}
+                Preset: {p.label}
               </option>
             ))}
           </select>
 
-          <input
-            ref={photoInputRef}
-            type="file"
-            accept="image/*"
-            onChange={handleQuickPhotoUpload}
-            className="hidden"
-          />
           <button
             type="button"
             onClick={() => photoInputRef.current?.click()}
             className="px-2.5 py-1.5 rounded-xl border-2 border-zinc-900 bg-[#FEF08A] text-zinc-900 text-xs font-bold inline-flex items-center gap-1 cursor-pointer min-h-[36px] shrink-0"
           >
             <Upload className="w-3.5 h-3.5" />
-            <span className="hidden sm:inline">Upload Photo</span>
-            <span className="sm:hidden">Photo</span>
+            <span>Upload Photo</span>
           </button>
 
           <button
@@ -669,7 +739,7 @@ export const GameplayArena: React.FC<GameplayArenaProps> = ({
             onClick={onBackToStudio}
             className="px-2.5 py-1.5 rounded-xl border-2 border-zinc-900 bg-white text-xs font-semibold cursor-pointer min-h-[36px] hover:bg-zinc-50 shrink-0"
           >
-            Edit
+            Customize
           </button>
         </div>
 
@@ -700,7 +770,7 @@ export const GameplayArena: React.FC<GameplayArenaProps> = ({
             title="Optional Webcam Hand Air-Slap"
           >
             <Camera className="w-3.5 h-3.5" />
-            <span className="hidden sm:inline">{gestureActive ? 'Air-Slap ON' : 'Air-Slap'}</span>
+            <span>{gestureActive ? 'Air-Slap ON' : 'Air-Slap'}</span>
           </button>
 
           <button
@@ -867,7 +937,7 @@ export const GameplayArena: React.FC<GameplayArenaProps> = ({
                   type="button"
                   onClick={() => setCameraYawOffset((y) => Math.max(-1.2, y - 0.35))}
                   aria-label="Rotate camera left"
-                  className="p-2 rounded-lg border-2 border-zinc-900 bg-white/90 hover:bg-white cursor-pointer"
+                  className="hidden sm:flex p-2 rounded-lg border-2 border-zinc-900 bg-white/90 hover:bg-white cursor-pointer"
                 >
                   <ArrowLeft className="w-3.5 h-3.5" />
                 </button>
@@ -875,7 +945,7 @@ export const GameplayArena: React.FC<GameplayArenaProps> = ({
                   type="button"
                   onClick={() => setCameraYawOffset(0)}
                   aria-label="Reset camera angle"
-                  className="p-2 rounded-lg border-2 border-zinc-900 bg-white/90 hover:bg-white cursor-pointer"
+                  className="hidden sm:flex p-2 rounded-lg border-2 border-zinc-900 bg-white/90 hover:bg-white cursor-pointer"
                   title="Center Camera"
                 >
                   <RotateCcw className="w-3.5 h-3.5" />
@@ -884,7 +954,7 @@ export const GameplayArena: React.FC<GameplayArenaProps> = ({
                   type="button"
                   onClick={() => setCameraYawOffset((y) => Math.min(1.2, y + 0.35))}
                   aria-label="Rotate camera right"
-                  className="p-2 rounded-lg border-2 border-zinc-900 bg-white/90 hover:bg-white cursor-pointer"
+                  className="hidden sm:flex p-2 rounded-lg border-2 border-zinc-900 bg-white/90 hover:bg-white cursor-pointer"
                 >
                   <ArrowRight className="w-3.5 h-3.5" />
                 </button>
@@ -904,7 +974,7 @@ export const GameplayArena: React.FC<GameplayArenaProps> = ({
 
             {/* Critical Ring Indicator Pill */}
             {arenaMode === '3d' && targetActive && stressLevel > 0 && (
-              <div className="absolute bottom-3 right-3 z-10 pointer-events-none bg-[#FACC15] border-2 border-zinc-900 rounded-xl px-2.5 py-1 text-[11px] font-extrabold text-zinc-900 shadow-[2px_2px_0_#18181B]">
+              <div className="hidden sm:block absolute bottom-3 right-3 z-10 pointer-events-none bg-[#FACC15] border-2 border-zinc-900 rounded-xl px-2.5 py-1 text-[11px] font-extrabold text-zinc-900 shadow-[2px_2px_0_#18181B]">
                 Hit Gold Ring for 2x CRIT!
               </div>
             )}

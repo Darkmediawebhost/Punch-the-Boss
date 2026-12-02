@@ -133,6 +133,10 @@ export default function App() {
         {step === 'splash' && (
           <SplashAndGate
             t={t}
+            language={language}
+            onChangeLanguage={handleLanguageChange}
+            selectedCategory={profile.category}
+            onSelectCategory={handleSelectCategory}
             ageConfirmed={ageConfirmed}
             onConfirmAge={handleConfirmAge}
             onStart={() => setStep('category')}

@@ -113,8 +113,8 @@ export const CategoryLanguageStep: React.FC<CategoryLanguageStepProps> = ({
       </div>
 
       {/* Main 2-column layout: 4 Category Cards + Auto-suggested Scene Preview */}
-      <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
-        <div className="lg:col-span-7 grid grid-cols-1 sm:grid-cols-2 gap-4">
+      <div className="grid grid-cols-1 lg:grid-cols-12 gap-5 lg:gap-8 items-start">
+        <div className="lg:col-span-7 grid grid-cols-2 gap-3 sm:gap-4">
           {CATEGORY_META.map((cat) => {
             const info = t.screen1.categories[cat.id];
             const isSelected = selectedCategory === cat.id;
@@ -123,25 +123,25 @@ export const CategoryLanguageStep: React.FC<CategoryLanguageStepProps> = ({
                 key={cat.id}
                 type="button"
                 onClick={() => handleCategoryClick(cat.id)}
-                className={`comic-btn text-left p-5 rounded-2xl flex flex-col justify-between gap-4 min-h-[152px] cursor-pointer ${
+                className={`comic-btn text-left p-3.5 sm:p-5 rounded-2xl flex flex-col justify-between gap-2.5 sm:gap-4 min-h-[122px] sm:min-h-[152px] cursor-pointer ${
                   isSelected
                     ? 'bg-[#FEF08A] ring-2 ring-zinc-900'
                     : 'bg-white hover:bg-zinc-50'
                 }`}
               >
                 <div className="flex items-center justify-between w-full">
-                  <div className={`w-12 h-12 rounded-xl border-2 border-zinc-900 flex items-center justify-center ${cat.accentBg}`}>
+                  <div className={`w-10 h-10 sm:w-12 sm:h-12 rounded-xl border-2 border-zinc-900 flex items-center justify-center ${cat.accentBg}`}>
                     {cat.icon}
                   </div>
-                  <span className="text-xs font-bold text-zinc-600">
+                  <span className="text-[11px] sm:text-xs font-bold text-zinc-600">
                     {isSelected ? 'Selected' : 'Choose'}
                   </span>
                 </div>
                 <div>
-                  <div className="font-display text-lg font-extrabold text-zinc-900">
+                  <div className="font-display text-sm sm:text-lg font-extrabold text-zinc-900">
                     {info.title}
                   </div>
-                  <div className="text-sm text-zinc-600 mt-0.5">{info.desc}</div>
+                  <div className="text-xs sm:text-sm text-zinc-600 mt-0.5 line-clamp-2">{info.desc}</div>
                 </div>
               </button>
             );
