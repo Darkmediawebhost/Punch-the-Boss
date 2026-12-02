@@ -69,21 +69,21 @@ export const CategoryLanguageStep: React.FC<CategoryLanguageStepProps> = ({
   };
 
   return (
-    <section className="max-w-7xl mx-auto px-4 sm:px-6 py-6 sm:py-10 space-y-8">
+    <section className="max-w-7xl mx-auto px-3.5 sm:px-6 py-4 sm:py-10 space-y-5 sm:space-y-8">
       {/* Step Header + Language Selector */}
-      <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-6">
-        <div className="space-y-2 max-w-2xl">
-          <div className="text-xs font-semibold text-zinc-500">
-            Step 1 of 4 · Category &amp; Language
+      <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-4 sm:gap-6">
+        <div className="space-y-1.5 sm:space-y-2 max-w-2xl">
+          <div className="text-[11px] sm:text-xs font-semibold text-zinc-500">
+            Step 1 · Category &amp; Language
           </div>
-          <h1 className="font-display text-3xl sm:text-4xl font-extrabold text-zinc-900 [text-wrap:balance]">
+          <h1 className="font-display text-2xl sm:text-4xl font-extrabold text-zinc-900 [text-wrap:balance]">
             {t.screen1.headline}
           </h1>
-          <p className="text-base text-zinc-600">{t.screen1.subtext}</p>
+          <p className="text-xs sm:text-base text-zinc-600">{t.screen1.subtext}</p>
         </div>
 
         {/* Language Selector Bar */}
-        <div className="comic-card-sm p-3 bg-white flex flex-wrap items-center gap-2">
+        <div className="comic-card-sm p-2.5 sm:p-3 bg-white flex flex-wrap items-center gap-1.5 sm:gap-2">
           <Globe className="w-4 h-4 text-zinc-600 ml-1 shrink-0" aria-hidden="true" />
           {visibleLanguages.map((lang) => {
             const active = language === lang.code;

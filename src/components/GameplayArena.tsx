@@ -554,12 +554,14 @@ export const GameplayArena: React.FC<GameplayArenaProps> = ({
     const reader = new FileReader();
     reader.onload = async () => {
       if (typeof reader.result === 'string') {
-        const res = await analyzeAndCartoonizePhotoLocally(reader.result, profile.category);
+        const rawUrl = reader.result;
+        onUpdateProfile({ sourcePhotoDataUrl: rawUrl });
+        setUsePhotoMask(true);
+        const res = await analyzeAndCartoonizePhotoLocally(rawUrl, profile.category);
         onUpdateProfile({
-          sourcePhotoDataUrl: res.cartoonPhotoDataUrl,
+          sourcePhotoDataUrl: rawUrl,
           traits: { ...profile.traits, ...res.traits },
         });
-        setUsePhotoMask(true);
       }
     };
     reader.readAsDataURL(file);
@@ -611,7 +613,7 @@ export const GameplayArena: React.FC<GameplayArenaProps> = ({
         type="file"
         accept="image/*"
         onChange={handleQuickPhotoUpload}
-        className="hidden"
+        className="sr-only"
       />
 
       {/* MOBILE CLEAN TOP BAR (< lg): Everything fits cleanly on one screen with zero overflow */}

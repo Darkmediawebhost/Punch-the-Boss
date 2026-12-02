@@ -311,7 +311,7 @@ function build3DCharacter(
   // Mount the EXACT uploaded face cleanly & undistorted on the front of the 3D head
   if (hasPhotoFace && profile.sourcePhotoDataUrl) {
     const facePlateMat = new THREE.MeshBasicMaterial({
-      color: '#FFFFFF',
+      color: traits.skinTone,
       toneMapped: false,
     });
     const facePlate = new THREE.Mesh(new THREE.CircleGeometry(0.75, 48), facePlateMat);
@@ -332,6 +332,8 @@ function build3DCharacter(
       tex.colorSpace = THREE.SRGBColorSpace;
       tex.minFilter = THREE.LinearFilter;
       tex.magFilter = THREE.LinearFilter;
+      tex.generateMipmaps = false;
+      facePlateMat.color.set('#FFFFFF');
       facePlateMat.map = tex;
       facePlateMat.needsUpdate = true;
       onTextureReady?.(tex);
